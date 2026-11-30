@@ -194,7 +194,8 @@ export function Timeline({ project, engine, sel, onSel, runner, onRunner }: {
       {r.pose.map((k, i) => <i key={`s${i}`} className="absolute top-[70%] size-1.5 -translate-x-1/2 bg-key-pose" style={{ left: k.t * pps }} />)}
     </>
   );
-  const label = "sticky left-0 z-10 flex shrink-0 items-center gap-1.5 border-r border-line bg-panel px-2 text-[12px] touch:text-[14px]";
+  // every label cell is LABEL_W wide: the ruler, the keys and the playhead share one time origin
+  const label = "sticky left-0 z-10 flex w-[150px] shrink-0 items-center gap-1.5 border-r border-line bg-panel px-2 text-[12px] touch:text-[14px]";
   const rowH = "h-7 touch:h-11";
 
   return (
@@ -241,7 +242,7 @@ export function Timeline({ project, engine, sel, onSel, runner, onRunner }: {
             return (
               <div key={r.id} data-row={r.id} data-testid={`row-${r.number}`} className={`border-b border-line ${open ? "bg-raised/40" : ""}`}>
                 <div className={`flex ${rowH}`}>
-                  <button type="button" data-label className={`${label} w-[150px] text-left ${open ? "bg-raised" : ""}`} onClick={() => onRunner(open ? null : r.id)} aria-expanded={open} data-testid={`row-label-${r.number}`}>
+                  <button type="button" data-label className={`${label} text-left ${open ? "bg-raised" : ""}`} onClick={() => onRunner(open ? null : r.id)} aria-expanded={open} data-testid={`row-label-${r.number}`}>
                     <span className="flex size-5 shrink-0 items-center justify-center border border-black/40 font-mono text-[11px] font-bold" style={{ background: c[0], color: c[1] }}>{r.number}</span>
                     <span className="truncate">{r.name}</span>
                   </button>
@@ -249,7 +250,7 @@ export function Timeline({ project, engine, sel, onSel, runner, onRunner }: {
                 </div>
                 {open && TRACKS.map(([kind, th]) => (
                   <div key={kind} className={`flex ${rowH}`}>
-                    <div className={`${label} w-[150px] justify-end text-ink-muted`} data-label>{th}</div>
+                    <div className={`${label} justify-end text-ink-muted`} data-label>{th}</div>
                     <div className="relative flex-1 border-t border-line/60" data-track={kind} data-runner={r.id} data-testid={`track-${kind}`}>
                       {(r[kind] as { t: number }[]).map((k, i) => keyButton({ kind, runner: r.id, i }, k.t))}
                     </div>

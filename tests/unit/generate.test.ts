@@ -55,7 +55,9 @@ describe("Japan Cup 2026 sample", () => {
   });
   it("keeps side-by-side runners in different lanes at the lane keys", () => {
     for (const r of p.runners) expect(r.lane.length).toBeGreaterThan(4);
-    expect(clashes(p.runners, durationOf(p)).filter((c) => c.t > 20).length).toBeLessThan(60);
+    expect(clashes(p.runners, durationOf(p)).filter((c) => c.t > 20).length).toBeLessThan(5);
+    // lanes read off the video stay in the real spread of the field until the line (pulling up after it, they fan out)
+    expect(Math.max(...p.runners.flatMap((r) => r.lane.filter((k) => k.t > 20 && k.t < 142).map((k) => k.v)))).toBeLessThan(14);
   });
   it("round-trips through the project file", () => {
     const again = load(JSON.stringify(p));

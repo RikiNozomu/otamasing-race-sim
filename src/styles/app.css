@@ -1,0 +1,37 @@
+/* Tailwind with the โอตะม้าซิ่ง design-system tokens (from otamasing-broadcast-shared). The default palette is dropped, so only those colours exist. */
+@import "tailwindcss";
+
+@import "@otamasing/broadcast-shared/theme.css";
+
+@theme {
+  --color-key-pos: #FFED0D;
+  --color-key-lane: #38D4FF;
+  --color-key-pose: #FFFFFF;
+  --color-key-cam: #C8CCF5;
+}
+
+/* "touch:" styles apply while the last input was a finger or a pen (set on <html> by ui/input.ts) */
+@custom-variant touch (&:where([data-input="touch"] *, [data-input="pen"] *));
+
+@layer base {
+  :root { color-scheme: dark; }
+  html, body, #root { height: 100%; }
+  body { @apply overflow-hidden bg-studio font-body text-[14px] leading-normal text-ink; overscroll-behavior: none; }
+  a { @apply text-yellow; }
+  button:not(:disabled), label[for], select { cursor: pointer; }
+  :where(button, select, input, a, label, [tabindex]):focus-visible { @apply outline-2 outline-offset-2 outline-yellow; }
+  input[type="checkbox"] { @apply size-4 accent-yellow touch:size-6; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { @apply bg-line; }
+  ::-webkit-scrollbar-track { @apply bg-studio; }
+}
+
+@layer components {
+  .btn { @apply inline-flex min-h-8 items-center justify-center gap-1.5 border border-line bg-raised px-2.5 py-1 text-[13px] leading-normal whitespace-nowrap text-ink select-none disabled:opacity-40 touch:min-h-11 touch:px-3.5 touch:text-[15px]; }
+  .btn-primary { @apply border-yellow bg-yellow font-semibold text-navy; }
+  .btn-danger { @apply border-danger bg-danger text-white; }
+  .btn-on { @apply border-yellow text-yellow; }
+  .input { @apply min-h-8 w-full min-w-0 border border-line bg-studio px-1.5 py-1 text-[13px] text-ink touch:min-h-11 touch:text-[15px]; }
+  .label { @apply text-[12px] text-ink-muted; }
+  .panel-title { @apply font-display text-[15px] font-bold tracking-[.06em] text-ink-muted uppercase; }
+}

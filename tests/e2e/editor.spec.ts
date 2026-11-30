@@ -53,6 +53,25 @@ test("edits a position key, undoes it, adds and deletes a pose key", async ({ pa
   expect((await stored(page)).runners[4].pose.length).toBe(poses);
 });
 
+test("clicking and dragging on the timeline puts the playhead under the pointer", async ({ page }) => {
+  await open(page);
+  const headX = async () => { const b = (await page.getByTestId("playhead").boundingBox())!; return b.x; };
+  const ruler = (await page.getByTestId("tl-ruler").boundingBox())!;
+  await page.mouse.click(ruler.x + 300, ruler.y + 8);
+  expect(Math.abs((await headX()) - (ruler.x + 300))).toBeLessThan(2);
+  // a position key at 0 s sits at the ruler's zero
+  await page.getByTestId("row-label-1").click();
+  const key = (await page.locator('[data-testid="key-pos"][data-runner="jc26-1"]').first().boundingBox())!;
+  expect(Math.abs(key.x + key.width / 2 - ruler.x)).toBeLessThan(2);
+  // dragging on an empty row scrubs with the pointer
+  const row = (await page.getByTestId("row-3").boundingBox())!;
+  await page.mouse.move(ruler.x + 200, row.y + 4);
+  await page.mouse.down();
+  await page.mouse.move(ruler.x + 520, row.y + 4, { steps: 4 });
+  await page.mouse.up();
+  expect(Math.abs((await headX()) - (ruler.x + 520))).toBeLessThan(2);
+});
+
 test("saves a camera key from the current view", async ({ page }) => {
   await open(page);
   const cams = (await stored(page)).cams.length;

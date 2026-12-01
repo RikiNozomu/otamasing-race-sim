@@ -97,7 +97,16 @@ export const CamKey = z.object({
 export type CamKey = z.infer<typeof CamKey>;
 export type CamSpec = Omit<CamKey, "t" | "blend">;
 
-export const Overlay = z.object({ title: z.boolean().default(true), clock: z.boolean().default(true), ranking: z.boolean().default(true), tags: z.boolean().default(true) });
+export const RANKING_STYLES = { list: "รายชื่อด้านซ้าย", tracker: "แถบติดตามตำแหน่ง", cards: "การ์ดเรียงแถว (สปรินต์)" } as const;
+export type RankingStyle = keyof typeof RANKING_STYLES;
+export const Overlay = z.object({
+  title: z.boolean().default(true), clock: z.boolean().default(true), ranking: z.boolean().default(true), tags: z.boolean().default(true),
+  /** The leader's speed and the course map, bottom right. */
+  speed: z.boolean().default(true), map: z.boolean().default(true),
+  rankingStyle: z.enum(["list", "tracker", "cards"]).default("list"),
+});
+/** The on/off graphics, in the order the editor and the dock list them. */
+export const OVERLAY_TOGGLES = [["title", "ชื่อเรส"], ["clock", "เวลา + ระยะที่เหลือ"], ["ranking", "อันดับขณะวิ่ง"], ["speed", "ความเร็วขณะวิ่ง"], ["map", "แผนที่สนาม"], ["tags", "ป้ายเบอร์เหนือม้า"]] as const;
 export type Overlay = z.infer<typeof Overlay>;
 
 export const Project = z.object({

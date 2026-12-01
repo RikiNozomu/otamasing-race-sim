@@ -2,7 +2,7 @@
 import type { CamSpec, Project } from "../lib/model";
 import { durationOf } from "../lib/model";
 import { freeFrom, shotOf, trackShot, type Field, type Shot } from "./camera";
-import { drawOverlay, overlayFonts } from "./overlay";
+import { drawOverlay, overlayAssets, overlayFonts } from "./overlay";
 import { RaceView } from "./view";
 
 export const DEFAULT_VIEW: CamSpec = { kind: "tv", runner: null, fixed: false, yaw: 0, pitch: 0.3, dist: 40, off: [0, 0, 0] };
@@ -39,6 +39,7 @@ export class Engine {
     this.view.onRigs = () => this.touch();
     this.gfx = overlay.getContext("2d")!;
     void overlayFonts().then(() => this.touch());
+    overlayAssets.onLoad = () => this.touch();
     this.raf = requestAnimationFrame(this.loop);
   }
 

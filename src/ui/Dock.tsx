@@ -5,14 +5,13 @@
 import { useEffect, useRef, useState } from "react";
 import { load } from "../lib/importRace";
 import { send, setLive, useLive, useStatus } from "../lib/live";
-import { CAM_KINDS, CAM_ORDER, formatTime, type CamKind, type CamSpec, type Overlay } from "../lib/model";
+import { CAM_KINDS, CAM_ORDER, formatTime, OVERLAY_TOGGLES, RANKING_STYLES, type CamKind, type CamSpec, type RankingStyle } from "../lib/model";
 import { addProject, setActive, useProject, useStore } from "../lib/store";
 import { DEFAULT_VIEW } from "../three/engine";
 import { boxColors } from "../three/view";
 import { isPalm, watchInput } from "./input";
 
 const RATES = [0.25, 0.5, 1, 2];
-const OVERLAYS: [keyof Overlay, string][] = [["title", "ชื่อเรส"], ["clock", "เวลา + ระยะที่เหลือ"], ["ranking", "อันดับขณะวิ่ง"], ["tags", "ป้ายเบอร์เหนือม้า"]];
 /** The camera the trackpad starts from: beside the runner, a little above. */
 const FREE: CamSpec = { kind: "free", runner: null, fixed: false, yaw: Math.PI / 2, pitch: 0.25, dist: 30, off: [0, 1.2, 0] };
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
@@ -153,11 +152,16 @@ export function Dock() {
       </Box>
 
       <Box title="กราฟิกบนจอ">
-        {OVERLAYS.map(([k, th]) => (
+        {OVERLAY_TOGGLES.map(([k, th]) => (
           <label key={k} className="flex items-center gap-2 text-[13px]">
             <input type="checkbox" checked={overlay[k]} data-testid={`dock-overlay-${k}`} onChange={(e) => setLive({ overlay: { ...overlay, [k]: e.target.checked } })} />{th}
           </label>
         ))}
+        <label className="flex flex-col gap-0.5"><span className="label">รูปแบบอันดับขณะวิ่ง</span>
+          <select className="input" data-testid="dock-ranking-style" value={overlay.rankingStyle} onChange={(e) => setLive({ overlay: { ...overlay, rankingStyle: e.target.value as RankingStyle } })}>
+            {Object.entries(RANKING_STYLES).map(([k, th]) => <option key={k} value={k}>{th}</option>)}
+          </select>
+        </label>
       </Box>
 
       <Box title="ไฮไลท์ม้า">

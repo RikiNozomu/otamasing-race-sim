@@ -89,3 +89,26 @@ test("the dock loads a replay file made in the editor and refuses anything else"
   await expect(dock.locator("[data-testid^=dock-light-]:not([data-testid=dock-light-clear])")).toHaveCount(5);
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("otamasing-race-sim:v1")!).activeId)).toBe("replay-2");
 });
+
+test("the dock switches the ranking style, the speed and the course map of the player", async ({ page }) => {
+  const dock = await open(page);
+  await dock.getByTestId("dock-seek").fill("95");
+  await dock.getByTestId("dock-overlay-tags").uncheck();
+  // the bottom strip of the graphics canvas: empty with the list style and no speed or map, drawn with the others
+  const strip = () => page.evaluate(() => {
+    const c = document.querySelectorAll("canvas")[1] as HTMLCanvasElement, d = c.getContext("2d")!.getImageData(0, c.height * 0.9, c.width, 4).data;
+    let left = 0, right = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i]) { if ((i / 4) % c.width < c.width * 0.75) left++; else right++; }
+    return { left, right };
+  });
+  await expect.poll(async () => (await strip()).right).toBeGreaterThan(0);
+  await expect.poll(async () => (await strip()).left).toBe(0);
+  for (const style of ["tracker", "cards"]) {
+    await dock.getByTestId("dock-ranking-style").selectOption(style);
+    await expect.poll(async () => (await strip()).left).toBeGreaterThan(0);
+  }
+  await dock.getByTestId("dock-ranking-style").selectOption("list");
+  await dock.getByTestId("dock-overlay-speed").uncheck();
+  await dock.getByTestId("dock-overlay-map").uncheck();
+  await expect.poll(strip).toEqual({ left: 0, right: 0 });
+});

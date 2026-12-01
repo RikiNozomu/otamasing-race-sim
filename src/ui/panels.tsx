@@ -5,7 +5,7 @@ import { saveJson } from "@otamasing/broadcast-shared/lib/download";
 import { patchRunner } from "../lib/edits";
 import { generate } from "../lib/generate";
 import { load, type Loaded } from "../lib/importRace";
-import { COATS, FACES, MAX_RUNNERS, Project, Runner, STYLES, uid, type Coat, type Face, type Overlay, type Style } from "../lib/model";
+import { COATS, FACES, MAX_RUNNERS, OVERLAY_TOGGLES, Project, RANKING_STYLES, Runner, STYLES, uid, type Coat, type Face, type RankingStyle, type Style } from "../lib/model";
 import { japanCup2026 } from "../lib/sample";
 import { addProject, edit, removeProject, setActive, useStore } from "../lib/store";
 import { VENUES, type Track } from "../lib/venues";
@@ -40,12 +40,6 @@ function Regenerate() {
 export function RacePanel({ project: p }: { project: Project }) {
   const race = (patch: Partial<Project["race"]>, tag: string) => edit((x) => ({ ...x, race: { ...x.race, ...patch } }), tag);
   const venue = VENUES.find((v) => v.id === p.race.venue)!;
-  const overlay = (k: keyof Overlay) => (
-    <label key={k} className="flex items-center gap-2 text-[13px]">
-      <input type="checkbox" checked={p.overlay[k]} data-testid={`overlay-${k}`} onChange={(e) => edit((x) => ({ ...x, overlay: { ...x.overlay, [k]: e.target.checked } }))} />
-      {{ title: "ชื่อเรส", clock: "เวลา + ระยะที่เหลือ", ranking: "อันดับขณะวิ่ง", tags: "ป้ายเบอร์เหนือม้า" }[k]}
-    </label>
-  );
   return (
     <div className="flex flex-col gap-2 p-3" data-testid="race-panel">
       <Text label="ชื่อโปรเจกต์" value={p.name} testId="project-name" onChange={(name) => edit((x) => ({ ...x, name }), "name")} />
@@ -68,7 +62,12 @@ export function RacePanel({ project: p }: { project: Project }) {
       </label>
       <Pick label="สีหมวกจ็อกกี้" value={p.capMode} options={[["jra", "สีกรอบแบบ JRA"], ["silks", "สีหลักของลายเสื้อ"]]} onChange={(capMode) => edit((x) => ({ ...x, capMode }))} />
       <h3 className="panel-title mt-2">กราฟิกบนจอ</h3>
-      {(["title", "clock", "ranking", "tags"] as const).map(overlay)}
+      {OVERLAY_TOGGLES.map(([k, th]) => (
+        <label key={k} className="flex items-center gap-2 text-[13px]">
+          <input type="checkbox" checked={p.overlay[k]} data-testid={`overlay-${k}`} onChange={(e) => edit((x) => ({ ...x, overlay: { ...x.overlay, [k]: e.target.checked } }))} />{th}
+        </label>
+      ))}
+      <Pick label="รูปแบบอันดับขณะวิ่ง" value={p.overlay.rankingStyle} testId="ranking-style" options={Object.entries(RANKING_STYLES)} onChange={(rankingStyle) => edit((x) => ({ ...x, overlay: { ...x.overlay, rankingStyle: rankingStyle as RankingStyle } }))} />
       <label className="flex flex-col gap-0.5"><span className="label">บันทึกช่วยจำ</span>
         <textarea className="input min-h-[60px]" value={p.note} onChange={(e) => edit((x) => ({ ...x, note: e.target.value }), "note")} />
       </label>

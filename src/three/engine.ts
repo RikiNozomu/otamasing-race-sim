@@ -2,7 +2,7 @@
 import type { CamSpec, Project } from "../lib/model";
 import { durationOf } from "../lib/model";
 import { freeFrom, shotOf, trackShot, type Field, type Shot } from "./camera";
-import { drawOverlay, overlayFonts } from "./overlay";
+import { drawOverlay, overlayAssets, overlayFonts } from "./overlay";
 import { RaceView } from "./view";
 
 export const DEFAULT_VIEW: CamSpec = { kind: "tv", runner: null, fixed: false, yaw: 0, pitch: 0.3, dist: 40, off: [0, 0, 0] };
@@ -39,6 +39,7 @@ export class Engine {
     this.view.onRigs = () => this.touch();
     this.gfx = overlay.getContext("2d")!;
     void overlayFonts().then(() => this.touch());
+    overlayAssets.onLoad = () => this.touch();
     this.raf = requestAnimationFrame(this.loop);
   }
 
@@ -62,6 +63,8 @@ export class Engine {
   toggle() { if (this.playing) this.pause(); else this.play(); }
   setRate(r: number) { this.rate = r; this.emit(); }
   setCam(c: "track" | CamSpec) { this.cam = c; this.touch(); this.emit(); }
+  /** Runners under a beam of light, and how dark the rest of the picture gets (the player page, from the dock). */
+  setHighlight(ids: string[], dim: number, radius?: number) { this.view.setHighlight(ids, dim, radius); this.touch(); }
   select(id: string | null) { this.selected = id; this.touch(); this.emit(); }
 
   /** The editor's camera as a free camera showing what is on screen now (to start orbiting from a preset). */

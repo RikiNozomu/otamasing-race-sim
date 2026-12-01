@@ -1,71 +1,50 @@
 /**
- * The player page for OBS (#/player): the active project full screen with its camera track, no controls.
- * ?autoplay=1 starts by itself, ?loop=1 starts again at the end, ?t=12 starts at 12 s. The editor in another tab of
- * the same browser drives it (play, pause, seek). OBS keeps its own storage, so there a project file is loaded here.
+ * The player page for OBS (#/player): the active project full screen, no controls. The dock page (#/dock) in the same
+ * browser drives it: which replay, play / pause / seek, speed, camera, graphics and highlighted runners.
+ * ?autoplay=1 starts by itself, ?loop=1 starts again at the end, ?t=12 starts at 12 s.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { onCommand, setStatus, useLive } from "../lib/live";
+import { useProject } from "../lib/store";
+import { anchorOf } from "../three/camera";
 import type { Engine } from "../three/engine";
-import { load } from "../lib/importRace";
-import { addProject, useProject } from "../lib/store";
 import { Stage } from "./Stage";
 
-export const CHANNEL = "otamasing-race-sim";
-export type Remote = { type: "play" } | { type: "pause" } | { type: "seek"; t: number };
-
 export function Player() {
-  const project = useProject();
-  const engine = useRef<Engine | null>(null);
-  const [idle, setIdle] = useState(true);
-  const [error, setError] = useState("");
-  const q = new URLSearchParams(location.hash.split("?")[1] ?? "");
-  const loop = q.get("loop") === "1";
+  const stored = useProject(), live = useLive();
+  // the dock's switches win over the project's own graphics settings
+  const project = useMemo(() => (live.overlay ? { ...stored, overlay: live.overlay } : stored), [stored, live.overlay]);
+  const [engine, setEngine] = useState<Engine | null>(null);
+  const q = useRef(new URLSearchParams(location.hash.split("?")[1] ?? "")).current;
 
   useEffect(() => {
-    const ch = new BroadcastChannel(CHANNEL);
-    ch.onmessage = (m: MessageEvent<Remote>) => {
-      const e = engine.current;
-      if (!e) return;
-      if (m.data.type === "play") e.play();
-      else if (m.data.type === "pause") e.pause();
-      else e.seek(m.data.t);
-    };
-    return () => ch.close();
-  }, []);
-
-  const ready = (e: Engine | null) => {
-    engine.current = e;
-    if (!e) return;
-    (window as unknown as { __engine?: Engine }).__engine = e;
-    e.on(() => {
-      setIdle(!e.playing && e.t === 0);
-      if (loop && !e.playing && e.t >= e.duration) { e.seek(0); e.play(); }
-    });
+    if (!engine) return;
+    (window as unknown as { __engine?: Engine }).__engine = engine;
+    const loop = q.get("loop") === "1";
+    const offLoop = engine.on(() => { if (loop && !engine.playing && engine.t >= engine.duration) { engine.seek(0); engine.play(); } });
+    const offCmd = onCommand((c) => { if (c.type === "play") engine.play(); else if (c.type === "pause") engine.pause(); else engine.seek(c.t); });
+    // where the player is, for the dock's seek bar: a few times a second, only when something changed
+    let last = "";
+    const tell = setInterval(() => {
+      const f = engine.field, a = f && engine.cam !== "track" ? anchorOf(engine.cam, f) : null;
+      const s = { t: Math.round(engine.t * 10) / 10, playing: engine.playing, duration: engine.duration, turn: a ? Math.round(Math.atan2(a.hz, a.hx) * 100) / 100 : 0 };
+      const key = JSON.stringify(s);
+      if (key !== last) { last = key; setStatus(s); }
+    }, 200);
     queueMicrotask(() => {
-      if (q.get("t")) e.seek(Number(q.get("t")) || 0);
-      if (q.get("autoplay") === "1") e.play();
+      if (q.get("t")) engine.seek(Number(q.get("t")) || 0);
+      if (q.get("autoplay") === "1") engine.play();
     });
-  };
+    return () => { offLoop(); offCmd(); clearInterval(tell); };
+  }, [engine, q]);
 
-  const pick = async (file: File | undefined) => {
-    if (!file) return;
-    try {
-      const got = load(await file.text());
-      addProject(got.kind === "project" ? got.project : got.races[0].build());
-      setError("");
-    } catch (err) { setError((err as Error).message); }
-  };
+  useEffect(() => { engine?.setCam(live.cam); }, [engine, live.cam]);
+  useEffect(() => { engine?.setRate(live.rate); }, [engine, live.rate]);
+  useEffect(() => { engine?.setHighlight(live.highlight.filter((id) => stored.runners.some((r) => r.id === id)), live.dim, live.beam); }, [engine, live.highlight, live.dim, live.beam, stored.runners]);
 
   return (
     <div className="fixed inset-0 bg-black" data-testid="player">
-      <Stage project={project} onEngine={ready} />
-      {idle && (
-        <div className="absolute bottom-4 left-4 flex items-center gap-2 text-[13px] opacity-0 transition-opacity hover:opacity-100 focus-within:opacity-100">
-          <button type="button" className="btn btn-primary" onClick={() => engine.current?.play()}>เล่น</button>
-          <label className="btn">โหลดไฟล์โปรเจกต์<input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} /></label>
-          <span className="bg-panel px-2 py-1">{project.name}</span>
-          {error && <span className="bg-danger-bg px-2 py-1 text-danger-ink">{error}</span>}
-        </div>
-      )}
+      <Stage project={project} onEngine={setEngine} />
     </div>
   );
 }

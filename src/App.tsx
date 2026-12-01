@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Dock } from "./ui/Dock";
 import { Editor } from "./ui/Editor";
 import { Player } from "./ui/Player";
 
@@ -12,5 +13,5 @@ export function App() {
     addEventListener("hashchange", on);
     return () => removeEventListener("hashchange", on);
   }, []);
-  return r === "player" ? <Player /> : <Editor />;
+  return r === "player" ? <Player /> : r === "dock" ? <Dock /> : <Editor />;
 }

@@ -172,6 +172,10 @@ export function Dock() {
           })}
         </div>
         <p className="min-h-[18px] text-[12px] text-ink-muted">{lit.length ? runners.filter((r) => lit.includes(r.id)).map((r) => `${r.number} ${r.name}`).join(", ") : "แตะเบอร์เพื่อส่องลำแสงลงที่ม้าตัวนั้น เลือกได้หลายตัว"}</p>
+        <label className="flex items-center gap-2 text-[13px]">ความกว้างของวงแสง
+          <input type="range" className="flex-1 accent-yellow" min={1} max={6} step={0.25} value={live.beam} data-testid="dock-beam" aria-label="ความกว้างของวงแสง" onChange={(e) => setLive({ beam: Number(e.target.value) })} />
+          <span className="w-9 text-right font-mono text-[12px]">{live.beam.toFixed(1)} ม.</span>
+        </label>
         <label className="flex items-center gap-2 text-[13px]">ทำส่วนอื่นมืดลง
           <input type="range" className="flex-1 accent-yellow" min={0} max={1} step={0.05} value={live.dim} data-testid="dock-dim" aria-label="ทำส่วนอื่นมืดลง" onChange={(e) => setLive({ dim: Number(e.target.value) })} />
           <span className="w-9 text-right font-mono text-[12px]">{Math.round(live.dim * 100)}%</span>

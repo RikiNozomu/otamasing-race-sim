@@ -18,6 +18,8 @@ export const Live = z.object({
   /** Runner ids under a beam of light, and how dark the rest gets while there are any (0 = not at all). */
   highlight: z.array(z.string()).default([]),
   dim: z.number().min(0).max(1).default(0.5),
+  /** Radius of the beam at the ground, metres. */
+  beam: z.number().min(1).max(6).default(2),
   rate: z.number().min(0.1).max(4).default(1),
 });
 export type Live = z.infer<typeof Live>;

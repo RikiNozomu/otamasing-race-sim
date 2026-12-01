@@ -15,8 +15,8 @@ export const boxColors = (r: Pick<Runner, "draw" | "number">, n: number) => JRA[
 const lookKey = (p: Project) => JSON.stringify([p.capMode, p.runners.map((r) => [r.id, r.number, r.draw, r.coat, r.face, r.socks, r.silks])]);
 
 const SKY = "#9CCBF2", FOG = "#B9DAF5", HEMI = 1.9, SUN = 1.6;
-/** The highlight beam: a slightly flared cylinder of faint light, this tall and this wide at the ground. */
-const BEAM_H = 34, BEAM_R = 3.4;
+/** The highlight beam: a slightly flared cylinder of faint light, this tall, drawn 1 m in radius and scaled to the radius asked for. */
+const BEAM_H = 34, BEAM_R = 1;
 const BEAM_GEO = new THREE.CylinderGeometry(BEAM_R * 0.8, BEAM_R, BEAM_H, 40, 1, true).translate(0, BEAM_H / 2, 0);
 // the light fades out toward the top (added light: black adds nothing)
 BEAM_GEO.setAttribute("color", new THREE.Float32BufferAttribute(Array.from(BEAM_GEO.attributes.position.array as Float32Array).flatMap((v, i) => (i % 3 === 1 ? (v > 1 ? [0, 0, 0] : [1, 1, 1]) : [])), 3));
@@ -50,9 +50,9 @@ export class RaceView {
 
   /**
    * Runners to pick out with a beam of light from above, and how much darker (0 to 1) everything else gets while
-   * there are any.
+   * there are any. `radius`: metres of the pool of light on the ground.
    */
-  setHighlight(ids: string[], dim: number) {
+  setHighlight(ids: string[], dim: number, radius = 2) {
     for (const [id, s] of this.spots) if (!ids.includes(id)) { this.scene.remove(s.light, s.light.target, s.beam); s.light.dispose(); this.spots.delete(id); }
     for (const id of ids) {
       if (this.spots.has(id)) continue;
@@ -62,6 +62,10 @@ export class RaceView {
       beam.renderOrder = 5;
       this.scene.add(light, light.target, beam);
       this.spots.set(id, { light, beam });
+    }
+    for (const s of this.spots.values()) {
+      s.beam.scale.set(radius, 1, radius);
+      s.light.angle = Math.atan2(radius * 1.25, BEAM_H);
     }
     this.dim = ids.length ? dim : 0;
     this.applyDim();

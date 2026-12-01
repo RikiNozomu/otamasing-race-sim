@@ -63,7 +63,7 @@ export class Engine {
   setRate(r: number) { this.rate = r; this.emit(); }
   setCam(c: "track" | CamSpec) { this.cam = c; this.touch(); this.emit(); }
   /** Runners under a beam of light, and how dark the rest of the picture gets (the player page, from the dock). */
-  setHighlight(ids: string[], dim: number) { this.view.setHighlight(ids, dim); this.touch(); }
+  setHighlight(ids: string[], dim: number, radius?: number) { this.view.setHighlight(ids, dim, radius); this.touch(); }
   select(id: string | null) { this.selected = id; this.touch(); this.emit(); }
 
   /** The editor's camera as a free camera showing what is on screen now (to start orbiting from a preset). */

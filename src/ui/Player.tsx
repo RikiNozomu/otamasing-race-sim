@@ -40,7 +40,7 @@ export function Player() {
 
   useEffect(() => { engine?.setCam(live.cam); }, [engine, live.cam]);
   useEffect(() => { engine?.setRate(live.rate); }, [engine, live.rate]);
-  useEffect(() => { engine?.setHighlight(live.highlight.filter((id) => stored.runners.some((r) => r.id === id)), live.dim); }, [engine, live.highlight, live.dim, stored.runners]);
+  useEffect(() => { engine?.setHighlight(live.highlight.filter((id) => stored.runners.some((r) => r.id === id)), live.dim, live.beam); }, [engine, live.highlight, live.dim, live.beam, stored.runners]);
 
   return (
     <div className="fixed inset-0 bg-black" data-testid="player">

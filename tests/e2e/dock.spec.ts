@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type Eng = { t: number; playing: boolean; rate: number; field: unknown; cam: "track" | { kind: string; runner: string | null; yaw: number; dist: number }; view: { spots: Map<string, unknown>; dim: number } };
+type Eng = { t: number; playing: boolean; rate: number; field: unknown; cam: "track" | { kind: string; runner: string | null; yaw: number; dist: number }; view: { spots: Map<string, { beam: { scale: { x: number } } }>; dim: number } };
 const engine = <T>(page: Page, fn: (e: Eng) => T) => page.evaluate(`(${fn})(window.__engine)`) as Promise<T>;
 
 /** The player and the dock as two pages of one browser, like a browser source and a dock of OBS. */
@@ -57,6 +57,10 @@ test("the dock highlights runners, darkens the rest and switches the graphics", 
   await dock.getByTestId("dock-light-9").click();
   await expect.poll(() => engine(page, (e) => [...e.view.spots.keys()].join())).toBe("jc26-8,jc26-9");
   expect(await engine(page, (e) => e.view.dim)).toBe(0.5);
+  // the pool of light starts narrow (2 m) and follows the width slider
+  expect(await engine(page, (e) => e.view.spots.get("jc26-8")!.beam.scale.x)).toBe(2);
+  await dock.getByTestId("dock-beam").fill("4");
+  await expect.poll(() => engine(page, (e) => e.view.spots.get("jc26-9")!.beam.scale.x)).toBe(4);
   await dock.getByTestId("dock-dim").fill("0");
   await expect.poll(() => engine(page, (e) => e.view.dim)).toBe(0);
   await dock.getByTestId("dock-light-clear").click();

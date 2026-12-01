@@ -202,7 +202,7 @@ export function FilesPanel({ project: p, onExport }: { project: Project; onExpor
       <h3 className="panel-title mt-2">รีเซ็ต</h3>
       <Regenerate />
       <h3 className="panel-title mt-2">หน้าเล่นสำหรับ OBS</h3>
-      <p className="text-[12px] text-ink-muted">เปิด <a href="#/player" target="_blank" rel="noreferrer">หน้า player</a> ในแท็บใหม่ ปุ่มเล่น/หยุดในหน้านี้จะสั่งหน้า player ด้วย ใน OBS (ที่เก็บข้อมูลแยกกัน) ให้โหลดไฟล์โปรเจกต์ที่หน้า player เอง เติม <code>?autoplay=1&amp;loop=1</code> ได้</p>
+      <p className="text-[12px] text-ink-muted">บันทึกไฟล์โปรเจกต์จากที่นี่ แล้วโหลดใน <a href="#/dock" target="_blank" rel="noreferrer">หน้า Dock</a> (ใส่เป็น Custom Browser Dock ใน OBS) ซึ่งใช้ควบคุม <a href="#/player" target="_blank" rel="noreferrer">หน้า player</a> (Browser source): เล่น/หยุด มุมกล้อง กราฟิก และไฮไลท์ม้า</p>
       {races && (
         <Dialog title="เลือกเรสจากไฟล์" onClose={() => setRaces(null)} testId="race-chooser">
           <ul className="flex max-h-[50vh] flex-col overflow-auto border border-line">

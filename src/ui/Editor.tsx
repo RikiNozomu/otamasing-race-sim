@@ -11,7 +11,6 @@ import { ExportDialog } from "./ExportDialog";
 import { watchInput } from "./input";
 import { Inspector } from "./Inspector";
 import { FilesPanel, RacePanel, RunnersPanel } from "./panels";
-import { CHANNEL, type Remote } from "./Player";
 import { Timeline } from "./Timeline";
 import { Viewport } from "./Viewport";
 
@@ -44,20 +43,6 @@ export function Editor() {
     let made: Sel | null = null;
     edit((p) => { const got = addCam(p, engine.t, spec); made = got.sel; return got.project; });
     setSel(made);
-  }, [engine]);
-
-  // the player page in another tab follows play, pause and scrubbing
-  useEffect(() => {
-    if (!engine) return;
-    const ch = new BroadcastChannel(CHANNEL);
-    let playing = engine.playing, t = engine.t;
-    const off = engine.on(() => {
-      const send = (m: Remote) => ch.postMessage(m);
-      if (engine.playing !== playing) { playing = engine.playing; if (playing) { send({ type: "seek", t: engine.t }); send({ type: "play" }); } else send({ type: "pause" }); }
-      else if (!playing && engine.t !== t) send({ type: "seek", t: engine.t });
-      t = engine.t;
-    });
-    return () => { off(); ch.close(); };
   }, [engine]);
 
   const state = useRef({ sel, engine, addCamera });

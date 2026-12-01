@@ -14,6 +14,14 @@ export const boxColors = (r: Pick<Runner, "draw" | "number">, n: number) => JRA[
 
 const lookKey = (p: Project) => JSON.stringify([p.capMode, p.runners.map((r) => [r.id, r.number, r.draw, r.coat, r.face, r.socks, r.silks])]);
 
+const SKY = "#9CCBF2", FOG = "#B9DAF5", HEMI = 1.9, SUN = 1.6;
+/** The highlight beam: a slightly flared cylinder of faint light, this tall and this wide at the ground. */
+const BEAM_H = 34, BEAM_R = 3.4;
+const BEAM_GEO = new THREE.CylinderGeometry(BEAM_R * 0.8, BEAM_R, BEAM_H, 40, 1, true).translate(0, BEAM_H / 2, 0);
+// the light fades out toward the top (added light: black adds nothing)
+BEAM_GEO.setAttribute("color", new THREE.Float32BufferAttribute(Array.from(BEAM_GEO.attributes.position.array as Float32Array).flatMap((v, i) => (i % 3 === 1 ? (v > 1 ? [0, 0, 0] : [1, 1, 1]) : [])), 3));
+const BEAM_MAT = new THREE.MeshBasicMaterial({ color: "#FFF3C4", vertexColors: true, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+
 export class RaceView {
   readonly renderer: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
@@ -24,15 +32,53 @@ export class RaceView {
   private looks = "";
   private token = 0;
   private ray = new THREE.Raycaster();
+  private hemi = new THREE.HemisphereLight("#FFFFFF", "#5E7A55", HEMI);
+  private sun = new THREE.DirectionalLight("#FFF4DC", SUN);
+  /** Highlighted runners: a light from above with a faint beam showing it. */
+  private spots = new Map<string, { light: THREE.SpotLight; beam: THREE.Mesh }>();
+  private dim = 0;
+  /** Colours of the unlit materials (rails, signs) before dimming. */
+  private unlit = new WeakMap<THREE.Material, THREE.Color>();
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.scene.background = new THREE.Color("#9CCBF2");
-    this.scene.fog = new THREE.Fog("#B9DAF5", 500, 2600);
-    this.scene.add(new THREE.HemisphereLight("#FFFFFF", "#5E7A55", 1.9));
-    const sun = new THREE.DirectionalLight("#FFF4DC", 1.6);
-    sun.position.set(-300, 500, 200);
-    this.scene.add(sun);
+    this.scene.background = new THREE.Color(SKY);
+    this.scene.fog = new THREE.Fog(FOG, 500, 2600);
+    this.sun.position.set(-300, 500, 200);
+    this.scene.add(this.hemi, this.sun);
+  }
+
+  /**
+   * Runners to pick out with a beam of light from above, and how much darker (0 to 1) everything else gets while
+   * there are any.
+   */
+  setHighlight(ids: string[], dim: number) {
+    for (const [id, s] of this.spots) if (!ids.includes(id)) { this.scene.remove(s.light, s.light.target, s.beam); s.light.dispose(); this.spots.delete(id); }
+    for (const id of ids) {
+      if (this.spots.has(id)) continue;
+      // decay 0: the same light at the ground whatever the height of the lamp
+      const light = new THREE.SpotLight("#FFF6DD", 1.7, 0, Math.atan2(BEAM_R * 1.25, BEAM_H), 0.55, 0);
+      const beam = new THREE.Mesh(BEAM_GEO, BEAM_MAT);
+      beam.renderOrder = 5;
+      this.scene.add(light, light.target, beam);
+      this.spots.set(id, { light, beam });
+    }
+    this.dim = ids.length ? dim : 0;
+    this.applyDim();
+  }
+  private applyDim() {
+    const k = 1 - this.dim * 0.8;
+    this.hemi.intensity = HEMI * k;
+    this.sun.intensity = SUN * k;
+    (this.scene.background as THREE.Color).set(SKY).multiplyScalar(k);
+    this.scene.fog!.color.set(FOG).multiplyScalar(k);
+    // rails, posts and signs take no light: their colours are turned down with it
+    this.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined;
+      if (!m || m === BEAM_MAT || !(m instanceof THREE.MeshBasicMaterial || m instanceof THREE.SpriteMaterial)) return;
+      if (!this.unlit.has(m)) this.unlit.set(m, m.color.clone());
+      m.color.copy(this.unlit.get(m)!).multiplyScalar(k);
+    });
   }
 
   /** Rebuilds what changed: the course (venue, track, distance, field size) and the runners' looks. */
@@ -45,6 +91,7 @@ export class RaceView {
       if (this.course) { this.scene.remove(this.course.group); this.course.dispose(); }
       this.course = new Course(venue, track, p.race.distanceM, Math.max(1, p.runners.length));
       this.scene.add(this.course.group);
+      if (this.dim) this.applyDim();
     }
     const looks = lookKey(p);
     if (looks !== this.looks) {
@@ -73,6 +120,7 @@ export class RaceView {
       this.rigs.set(id, rig);
       this.scene.add(rig.group);
     }
+    if (this.dim) this.applyDim();
     this.onRigs?.();
   }
   /** Called when the runners' models are (re)built, so a paused scene draws again. */
@@ -92,6 +140,15 @@ export class RaceView {
       rig.group.position.set(at.x, at.y, at.z);
       rig.group.rotation.y = Math.atan2(-at.hz, at.hx);
       rig.update({ d, v, t, ...poseAt(r.pose, t) });
+    }
+    for (const [id, s] of this.spots) {
+      const a = places.get(id);
+      s.light.visible = s.beam.visible = !!a;
+      if (!a) continue;
+      s.light.position.set(a.x, a.y + BEAM_H, a.z);
+      s.light.target.position.set(a.x, a.y, a.z);
+      s.light.target.updateMatrixWorld();
+      s.beam.position.set(a.x, a.y, a.z);
     }
     ds.sort((a, b) => b - a);
     const front = ds.slice(0, Math.min(5, ds.length));

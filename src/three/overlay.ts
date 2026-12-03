@@ -3,6 +3,7 @@
  * distance to go, the running order, and a number tag over each runner. Laid out for 1920x1080 and scaled.
  */
 import { silksUrl } from "@otamasing/broadcast-shared/lib/silks";
+import { loadManifest } from "@otamasing/broadcast-shared/lib/manifest";
 import { formatTime, type Project, type Runner } from "../lib/model";
 import { laneAt, orderAt, posAt, timeAt } from "../lib/motion";
 import { CoursePath } from "../lib/path";
@@ -17,6 +18,8 @@ export const overlayFonts = () => Promise.all(['700 40px "Otamasing Display"', '
 
 /** Set by the engine: called when a picture the graphics draw has finished loading, to draw again. */
 export const overlayAssets = { onLoad: () => {} };
+// the silks list comes from the shared site: draw again once it is here
+if (typeof window !== "undefined") void loadManifest().then(() => overlayAssets.onLoad());
 const pictures = new Map<string, HTMLImageElement>();
 /** The silks picture of a runner once it has loaded; null before that or when there is none. */
 function silksOf(r: Runner): HTMLImageElement | null {
@@ -25,6 +28,7 @@ function silksOf(r: Runner): HTMLImageElement | null {
   let img = pictures.get(url);
   if (!img) {
     img = new Image();
+    img.crossOrigin = "anonymous"; // drawn into the MP4 canvas: the shared site must not taint it
     img.onload = () => overlayAssets.onLoad();
     img.src = url;
     pictures.set(url, img);

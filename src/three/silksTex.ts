@@ -3,7 +3,7 @@
  * The body becomes the torso's picture; the sleeve is read along its middle from shoulder to cuff.
  */
 import * as THREE from "three";
-import { silksUrl } from "@otamasing/broadcast-shared/lib/silks";
+import { silksUrlAsync } from "@otamasing/broadcast-shared/lib/silks";
 
 export interface SilksLook { body: THREE.Texture; sleeve: THREE.Texture; main: string }
 const cache = new Map<string, Promise<SilksLook | null>>();
@@ -14,6 +14,7 @@ const SLEEVE: [[number, number], [number, number]] = [[300, 112], [368, 262]];
 
 async function build(url: string): Promise<SilksLook | null> {
   const img = new Image();
+  img.crossOrigin = "anonymous"; // read back from a canvas: the shared site must not taint it
   img.src = url;
   try { await img.decode(); } catch { return null; }
   const c = document.createElement("canvas");
@@ -42,9 +43,8 @@ async function build(url: string): Promise<SilksLook | null> {
 
 /** The jacket of a silks name, or null when there is no such picture. Textures are shared and never disposed. */
 export function silksLook(name: string): Promise<SilksLook | null> {
-  const url = silksUrl(name);
-  if (!url) return Promise.resolve(null);
+  if (!name) return Promise.resolve(null);
   let p = cache.get(name);
-  if (!p) cache.set(name, (p = build(url)));
+  if (!p) cache.set(name, (p = silksUrlAsync(name).then((url) => (url ? build(url) : null))));
   return p;
 }

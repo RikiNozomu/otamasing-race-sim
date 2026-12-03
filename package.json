@@ -13,7 +13,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@otamasing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#60b9f615d9abd8fbc6ca6fdbcbdb0bfc8d2d384e",
+    "@otamasing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#bd6ba6ee1cf3a8e3c45104b8eaf80aaa59b866dd",
     "mp4-muxer": "5.2.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",

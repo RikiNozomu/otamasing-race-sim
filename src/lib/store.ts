@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 import { Project } from "./model";
 import { japanCup2026 } from "./sample";
 
-export const STORAGE_KEY = "otamasing-race-sim:v1";
+export const STORAGE_KEY = "otamasing-race-sim:v1"; // legacy key, kept so saved data survives the talkmazing rebrand
 export interface State { projects: Project[]; activeId: string }
 
 function read(): State {

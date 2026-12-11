@@ -1,4 +1,4 @@
-/* Tailwind with the โอตะม้าซิ่ง design-system tokens (from otamasing-broadcast-shared). The default palette is dropped, so only those colours exist. */
+/* Tailwind with the สนทนาม้าซิ่ง design-system tokens (from the shared broadcast repo). The default palette is dropped, so only those colours exist. */
 @import "tailwindcss";
 
 @import "@otamasing/broadcast-shared/theme.css";

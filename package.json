@@ -1,9 +1,9 @@
 {
-  "name": "otamasing-race-sim",
+  "name": "talkmazing-race-sim",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "3D horse race simulator with a keyframe timeline and MP4 export for โอตะม้าซิ่ง, static site on GitHub Pages",
+  "description": "3D horse race simulator with a keyframe timeline and MP4 export for สนทนาม้าซิ่ง, static site on GitHub Pages",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

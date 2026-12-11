@@ -9,6 +9,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: { assetsInlineLimit: 0 },
   // the shared package is TypeScript source with asset imports: Vite compiles it like the app's own files
-  optimizeDeps: { exclude: ["@otamasing/broadcast-shared"] },
-  test: { include: ["tests/unit/**/*.test.ts"], environment: "node", server: { deps: { inline: ["@otamasing/broadcast-shared"] } } },
+  optimizeDeps: { exclude: ["@talkmazing/broadcast-shared"] },
+  test: { include: ["tests/unit/**/*.test.ts"], environment: "node", server: { deps: { inline: ["@talkmazing/broadcast-shared"] } } },
 });

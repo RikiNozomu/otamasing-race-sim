@@ -2,19 +2,19 @@
  * The on-screen graphics, drawn on a 2D canvas over the 3D picture (and into the MP4): race title, clock and
  * distance to go, the running order, and a number tag over each runner. Laid out for 1920x1080 and scaled.
  */
-import { silksUrl } from "@otamasing/broadcast-shared/lib/silks";
-import { loadManifest } from "@otamasing/broadcast-shared/lib/manifest";
+import { silksUrl } from "@talkmazing/broadcast-shared/lib/silks";
+import { loadManifest } from "@talkmazing/broadcast-shared/lib/manifest";
 import { formatTime, type Project, type Runner } from "../lib/model";
 import { laneAt, orderAt, posAt, timeAt } from "../lib/motion";
 import { CoursePath } from "../lib/path";
 import { VENUES } from "../lib/venues";
 import { boxColors } from "./view";
 
-const DISPLAY = '"Otamasing Display", "Arial Narrow", sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const DISPLAY = '"Talkmazing Display", "Arial Narrow", sans-serif', MONO = '"IBM Plex Mono", ui-monospace, monospace';
 const NAVY = "#0A056B", YELLOW = "#FFED0D";
 
 /** Loads the fonts the canvas draws with (a canvas does not wait for web fonts by itself). */
-export const overlayFonts = () => Promise.all(['700 40px "Otamasing Display"', '600 40px "Otamasing Display"', '700 40px "IBM Plex Mono"'].map((f) => document.fonts.load(f, "0ก"))).catch(() => undefined);
+export const overlayFonts = () => Promise.all(['700 40px "Talkmazing Display"', '600 40px "Talkmazing Display"', '700 40px "IBM Plex Mono"'].map((f) => document.fonts.load(f, "0ก"))).catch(() => undefined);
 
 /** Set by the engine: called when a picture the graphics draw has finished loading, to draw again. */
 export const overlayAssets = { onLoad: () => {} };

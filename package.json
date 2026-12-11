@@ -1,9 +1,9 @@
 {
-  "name": "otamasing-race-sim",
+  "name": "talkmazing-race-sim",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "3D horse race simulator with a keyframe timeline and MP4 export for โอตะม้าซิ่ง, static site on GitHub Pages",
+  "description": "3D horse race simulator with a keyframe timeline and MP4 export for สนทนาม้าซิ่ง, static site on GitHub Pages",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -13,7 +13,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@otamasing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#a8399bc118820f9580a7402934bfcba24f23e4f2",
+    "@talkmazing/broadcast-shared": "github:RikiNozomu/otamasing-broadcast-shared#f2aea4a99f666b42023f80bcf6cf83d54e5cb70d",
     "mp4-muxer": "5.2.1",
     "react": "18.3.1",
     "react-dom": "18.3.1",

@@ -3,7 +3,7 @@
  * The body becomes the torso's picture; the sleeve is read along its middle from shoulder to cuff.
  */
 import * as THREE from "three";
-import { silksUrlAsync } from "@otamasing/broadcast-shared/lib/silks";
+import { silksUrlAsync } from "@talkmazing/broadcast-shared/lib/silks";
 
 export interface SilksLook { body: THREE.Texture; sleeve: THREE.Texture; main: string }
 const cache = new Map<string, Promise<SilksLook | null>>();

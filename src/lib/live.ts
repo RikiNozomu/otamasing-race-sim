@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { CamKey, Overlay } from "./model";
 
-const KEY = "otamasing-race-sim:live", CMD = "otamasing-race-sim:cmd", STATUS = "otamasing-race-sim:status";
+const KEY = "otamasing-race-sim:live", CMD = "otamasing-race-sim:cmd", STATUS = "otamasing-race-sim:status";  // legacy key, kept so saved data survives the talkmazing rebrand
 
 export const Live = z.object({
   /** "track": the project's camera keys. */

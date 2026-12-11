@@ -110,7 +110,7 @@ export const OVERLAY_TOGGLES = [["title", "ชื่อเรส"], ["clock", "�
 export type Overlay = z.infer<typeof Overlay>;
 
 export const Project = z.object({
-  app: z.literal("otamasing-race-sim"),
+  app: z.literal("otamasing-race-sim"), // legacy id in saved projects and .race.json files, kept so they still load after the talkmazing rebrand
   version: z.literal(1),
   id: z.string(),
   name: z.string(),

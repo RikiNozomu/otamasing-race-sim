@@ -1,7 +1,7 @@
 /** The left panel's three tabs: the race, the runners, and files (projects, import, export, reset). */
 import { useState } from "react";
-import { SilksPicker } from "@otamasing/broadcast-shared/components/SilksPicker";
-import { saveJson } from "@otamasing/broadcast-shared/lib/download";
+import { SilksPicker } from "@talkmazing/broadcast-shared/components/SilksPicker";
+import { saveJson } from "@talkmazing/broadcast-shared/lib/download";
 import { patchRunner } from "../lib/edits";
 import { generate } from "../lib/generate";
 import { load, type Loaded } from "../lib/importRace";

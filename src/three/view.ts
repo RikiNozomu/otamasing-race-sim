@@ -1,6 +1,6 @@
 /** The 3D scene of a project: course, runners and one camera, drawn into a canvas. */
 import * as THREE from "three";
-import { bracket, JRA } from "@otamasing/broadcast-shared/lib/colors";
+import { bracket, JRA } from "@talkmazing/broadcast-shared/lib/colors";
 import type { Project, Runner } from "../lib/model";
 import { laneAt, poseAt, posAt } from "../lib/motion";
 import { VENUES } from "../lib/venues";
